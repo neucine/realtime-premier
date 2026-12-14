@@ -1,0 +1,187 @@
+<template>
+  <aside class="review" aria-labelledby="review-title">
+    <h2 id="review-title">Review a passage</h2>
+    <p class="hint">Select text or code, then attach it. Copy the reference into a separate review chat.</p>
+    <button type="button" :disabled="!pending" @click="attachSelection">Attach selection</button>
+
+    <section #if="attached" class="attachment" aria-label="Attached passage">
+      <a :href="attached.url">{{ attached.label }}</a>
+      <blockquote>{{ attached.selection }}</blockquote>
+      <div class="actions">
+        <button type="button" @click="copyContext">Copy for review chat</button>
+        <button type="button" @click="clearContext">Clear</button>
+      </div>
+    </section>
+
+    <p class="status" role="status">{{ statusMessage }}</p>
+    <section #if="fallbackText" class="copy-fallback">
+      <label for="copy-fallback-text">Copy this reference into your conversation</label>
+      <textarea id="copy-fallback-text" readonly>{{ fallbackText }}</textarea>
+    </section>
+  </aside>
+</template>
+
+<script lang="ts">
+  const article = document.querySelector("article[data-title]");
+  const storageKey = "realtime-premier-review";
+  let pending = null;
+  let attached = null;
+  let statusMessage = "";
+  let fallbackText = "";
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (saved && new URL(saved.url).origin === location.origin) attached = saved;
+  } catch {
+    // The panel still works when storage is unavailable.
+  }
+
+  function excerpt(value, limit) {
+    return value.length <= limit ? value : value.slice(0, limit) + "…";
+  }
+
+  function blockOf(node) {
+    const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+    return element?.closest("[data-line]");
+  }
+
+  function reference(first, last, selection, figure) {
+    const headings = [...article.querySelectorAll("h1, h2, h3, h4, h5, h6")];
+    const heading = headings.findLast(candidate => candidate === first ||
+      candidate.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const url = new URL(location.pathname, location.origin);
+    url.hash = first.id;
+    const start = first.dataset.line;
+    const end = last.dataset.endLine;
+    const source = article.dataset.source + "#L" + start + (end === start ? "" : "-L" + end);
+    const section = heading?.textContent?.replace(/^\d+\.\d+\s*[—–-]\s*/, "");
+    const label = [article.dataset.lesson ? "Lesson " + article.dataset.lesson : article.dataset.title,
+      section].filter(Boolean).filter((part, index, parts) => parts.indexOf(part) === index).join(" · ");
+    const contextBlocks = [...article.querySelectorAll("p[data-line], pre[data-line]")];
+    const current = contextBlocks.indexOf(first);
+    const context = [contextBlocks[current - 1], first, last === first ? contextBlocks[current + 1] : last]
+      .filter(Boolean).map(block => {
+        const copy = block.cloneNode(true);
+        for (const control of copy.querySelectorAll("button, template")) control.remove();
+        return excerpt(copy.textContent.trim(), 1200);
+      }).filter(Boolean).join("\n\n");
+    return { label, lesson: article.dataset.title, section: heading?.textContent || article.dataset.title,
+      selection: excerpt(selection, 6000), surroundingText: context, url: url.href, source,
+      ...(figure && { figure }) };
+  }
+
+  function readSelection() {
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed) return null;
+    const range = selection.getRangeAt(0);
+    const first = blockOf(range.startContainer);
+    const last = blockOf(range.endContainer);
+    if (!first || !last || !article.contains(first) || !article.contains(last)) return null;
+    const text = selection.toString().trim();
+    return text ? reference(first, last, text) : null;
+  }
+
+  function saveAttachment(value) {
+    attached = value;
+    try {
+      if (value) sessionStorage.setItem(storageKey, JSON.stringify(value));
+      else sessionStorage.removeItem(storageKey);
+    } catch {
+      // The current page retains the reference.
+    }
+  }
+
+  function attachSelection() {
+    const value = readSelection() || pending;
+    if (!value) return;
+    saveAttachment(value);
+    pending = null;
+    statusMessage = "Attached. Copy it into your review chat, or ask about it in this chat.";
+    window.getSelection()?.removeAllRanges();
+  }
+
+  function clearContext() {
+    saveAttachment(null);
+    pending = null;
+    fallbackText = "";
+    statusMessage = "Attachment cleared.";
+  }
+
+  function contextMessage(value) {
+    return [
+      "Real-Time Premier | " + value.label,
+      "Passage: " + value.url,
+      "Source: " + value.source,
+      "Selected content:\n" + value.selection,
+      value.figure?.url && "Figure: " + value.figure.url,
+      value.surroundingText && "Around the selection:\n" + value.surroundingText,
+      "My question: ",
+    ].filter(Boolean).join("\n\n");
+  }
+
+  async function copyContext() {
+    if (!attached) return;
+    const message = contextMessage(attached);
+    try {
+      await navigator.clipboard.writeText(message);
+      statusMessage = "Copied. Paste it into your separate review chat.";
+      fallbackText = "";
+    } catch {
+      fallbackText = message;
+      statusMessage = "Select and copy the reference below.";
+    }
+  }
+
+  document.addEventListener("selectionchange", () => {
+    const value = readSelection();
+    if (value) pending = value;
+  });
+
+  article.addEventListener("click", event => {
+    const button = event.target.closest("button.attach-figure");
+    if (!button) return;
+    const block = blockOf(button);
+    const image = button.previousElementSibling;
+    if (!block || !image) return;
+    const figure = { alt: image.alt, url: new URL(button.dataset.figure, location.href).href };
+    saveAttachment(reference(block, block, figure.alt || "Figure", figure));
+    statusMessage = "Figure attached. Copy it into your review chat, or ask here.";
+  });
+
+  const modelContext = document.modelContext || navigator.modelContext;
+  if (typeof modelContext?.registerTool === "function") {
+    try {
+      modelContext.registerTool({
+        name: "read_realtime_premier_passage",
+        title: "Read the attached Real-Time Premier passage",
+        description: "Read only the passage or figure the user attached in the Real-Time Premier reader, with its lesson, surrounding text, and source links.",
+        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+        annotations: { readOnlyHint: true },
+        execute: async () => attached || { error: "No passage attached in the reader." },
+      });
+    } catch (error) {
+      console.warn("Real-Time Premier passage tool registration failed", error);
+    }
+  }
+</script>
+
+<style>
+  .review {
+    border: 1px solid var(--edge);
+    background: white;
+    padding: .9rem;
+    border-radius: .7rem;
+    font-size: .85rem;
+  }
+  .review h2 { margin: 0; font-size: 1rem; }
+  .hint { color: var(--muted); margin: .4rem 0 .75rem; }
+  .attachment { margin-top: .85rem; border-top: 1px solid var(--edge); padding-top: .75rem; }
+  .attachment a { font-weight: 650; }
+  .attachment blockquote { margin: .6rem 0; padding-left: .7rem; border-left: 3px solid #8db5d2; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 10rem; overflow: auto; }
+  .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .status { color: var(--muted); margin: .5rem 0 0; }
+  .status:empty { display: none; }
+  .copy-fallback { margin-top: .75rem; }
+  .copy-fallback label { display: block; }
+  .copy-fallback textarea { width: 100%; min-height: 9rem; }
+</style>

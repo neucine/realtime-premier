@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">A virtual memory access that misses the TLB and triggers a page fault</title>
+  <desc id="desc">A load uses a virtual address. The TLB misses, the page-table walk finds no present mapping, and the kernel allocates or fetches a page before the instruction can continue. Pre-faulting moves this work to startup.</desc>
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 25px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .label{font:700 13px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .box{fill:#fdfcf8;stroke:#77848d;stroke-width:2}
+    .hot{fill:#d7e9f4;stroke:#17658b;stroke-width:2.5}
+    .trap{fill:#f3d4cd;stroke:#b64a3a;stroke-width:2.5}
+    .good{fill:#dceae0;stroke:#39734d;stroke-width:2.5}
+    .edge{stroke:#687680;stroke-width:2.5;fill:none}
+    .bad{stroke:#b64a3a;stroke-width:3;fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#687680"/>
+    </marker>
+    <marker id="redarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#b64a3a"/>
+    </marker>
+  </defs>
+  <text x="50" y="42" class="title">One load, four places to wait</text>
+  <text x="50" y="68" class="sub">The TLB answers most translations. A miss walks the page table. A fault asks the kernel to make a mapping.</text>
+
+  <rect x="50" y="108" width="210" height="96" rx="12" class="hot"/>
+  <text x="72" y="138" class="label">1. Load virtual address</text>
+  <text x="72" y="162" class="small">for example, 0x7f3a1000</text>
+  <text x="72" y="184" class="small">from the hot loop</text>
+
+  <rect x="330" y="108" width="210" height="96" rx="12" class="box"/>
+  <text x="352" y="138" class="label">2. TLB lookup</text>
+  <text x="352" y="162" class="small">hit: continue in a few cycles</text>
+  <text x="352" y="184" class="small">miss: walk the page table</text>
+
+  <rect x="610" y="108" width="210" height="96" rx="12" class="box"/>
+  <text x="632" y="138" class="label">3. Page-table walk</text>
+  <text x="632" y="162" class="small">one or more memory reads</text>
+  <text x="632" y="184" class="small">may itself miss cache</text>
+
+  <rect x="890" y="108" width="190" height="96" rx="12" class="trap"/>
+  <text x="912" y="138" class="label">4. Present?</text>
+  <text x="912" y="162" class="small">no: page fault</text>
+  <text x="912" y="184" class="small">yes: retry the load</text>
+
+  <path d="M260 156 L330 156" class="edge" marker-end="url(#arrow)"/>
+  <path d="M540 156 L610 156" class="edge" marker-end="url(#arrow)"/>
+  <path d="M820 156 L890 156" class="edge" marker-end="url(#arrow)"/>
+
+  <path d="M985 204 L985 254" class="bad" marker-end="url(#redarrow)"/>
+  <rect x="790" y="254" width="280" height="118" rx="12" class="trap"/>
+  <text x="812" y="284" class="label">Minor fault: map a page</text>
+  <text x="812" y="308" class="small">zero a physical frame, update the</text>
+  <text x="812" y="328" class="small">page table, return to user space.</text>
+  <text x="812" y="348" class="small">Major fault: read from storage first.</text>
+
+  <path d="M930 372 C930 430 930 430 930 466" class="bad" marker-end="url(#redarrow)"/>
+  <rect x="750" y="466" width="320" height="92" rx="12" class="box"/>
+  <text x="772" y="496" class="label">The hot loop resumes</text>
+  <text x="772" y="520" class="small">The page is now present. The cost is</text>
+  <text x="772" y="540" class="small">already spent, inside the deadline.</text>
+
+  <rect x="50" y="254" width="680" height="118" rx="12" class="good"/>
+  <text x="72" y="284" class="label">Pre-fault at startup</text>
+  <text x="72" y="308" class="small">Allocate the arena, touch every page, lock it if the platform allows,</text>
+  <text x="72" y="328" class="small">and check that the expected pages are resident before the loop starts.</text>
+  <text x="72" y="348" class="small">The faults still happen, but they happen before the deadline exists.</text>
+
+  <path d="M360 226 L360 254" class="edge" marker-end="url(#arrow)"/>
+  <rect x="50" y="410" width="680" height="148" rx="12" class="box"/>
+  <text x="72" y="440" class="label">The three misses are different</text>
+  <text x="72" y="466" class="small">Cache miss: the line is not in this cache level; fetch it from another cache or memory.</text>
+  <text x="72" y="490" class="small">TLB miss: the translation is not cached; walk the page table.</text>
+  <text x="72" y="514" class="small">Page fault: the mapping is absent or invalid; enter the kernel and change it.</text>
+  <text x="72" y="540" class="small">Counters and traces name these differently. Do not use one as evidence for another.</text>
+
+  <text x="50" y="600" class="sub">Exact costs depend on the processor, page size, cache state, and kernel. The sequence is the durable model.</text>
+</svg>

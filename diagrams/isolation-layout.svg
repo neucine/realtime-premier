@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">Housekeeping cores and isolated real-time cores on one machine</title>
+  <desc id="desc">Cores 0 and 1 run the operating system, interrupts, logging, and ordinary processes. Cores 2 through 7 are removed from general scheduling, receive no managed interrupts, and each runs one pinned worker. Memory and the NIC are placed on the same NUMA node.</desc>
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 25px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .label{font:700 13px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .mono{font:12px ui-monospace,SFMono-Regular,monospace;fill:#17212b}
+    .house{fill:#e8ecee;stroke:#687680;stroke-width:2.5}
+    .rt{fill:#d7e9f4;stroke:#17658b;stroke-width:2.5}
+    .box{fill:#fdfcf8;stroke:#77848d;stroke-width:2}
+    .irq{stroke:#b64a3a;stroke-width:3;fill:none}
+    .ok{stroke:#39734d;stroke-width:3;fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#687680"/>
+    </marker>
+    <marker id="redarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#b64a3a"/>
+    </marker>
+    <marker id="greenarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#39734d"/>
+    </marker>
+  </defs>
+  <text x="50" y="42" class="title">Partition the machine, then prove the partition</text>
+  <text x="50" y="68" class="sub">Isolation is not a single boot flag. It is a set of placement decisions that must agree with each other.</text>
+
+  <rect x="50" y="110" width="290" height="250" rx="12" class="house"/>
+  <text x="72" y="142" class="label">Housekeeping cores 0–1</text>
+  <text x="72" y="170" class="small">OS scheduler, SSH, systemd</text>
+  <text x="72" y="192" class="small">logging, metrics, backups</text>
+  <text x="72" y="214" class="small">all managed device IRQs</text>
+  <text x="72" y="236" class="small">RCU callbacks and timers</text>
+  <text x="72" y="270" class="mono">irqaffinity=0-1</text>
+  <text x="72" y="292" class="mono">rcu_nocbs=2-7</text>
+  <text x="72" y="330" class="small">Do not put a hot worker here.</text>
+
+  <rect x="390" y="110" width="680" height="250" rx="12" class="rt"/>
+  <text x="412" y="142" class="label">Isolated cores 2–7</text>
+  <text x="412" y="170" class="small">removed from general load balancing</text>
+  <text x="412" y="192" class="small">no managed IRQs, no periodic tick when one thread runs</text>
+  <text x="412" y="214" class="small">one pinned worker per core, no oversubscription</text>
+  <text x="412" y="236" class="small">deep C-states disabled where latency matters</text>
+  <text x="412" y="270" class="mono">isolcpus=domain,managed_irq,2-7</text>
+  <text x="412" y="292" class="mono">nohz_full=2-7</text>
+  <text x="412" y="314" class="mono">taskset -c 2 ./worker</text>
+
+  <g>
+    <rect x="430" y="330" width="58" height="18" rx="4" fill="#fdfcf8" stroke="#17658b" stroke-width="1.5"/>
+    <rect x="500" y="330" width="58" height="18" rx="4" fill="#fdfcf8" stroke="#17658b" stroke-width="1.5"/>
+    <rect x="570" y="330" width="58" height="18" rx="4" fill="#fdfcf8" stroke="#17658b" stroke-width="1.5"/>
+    <rect x="640" y="330" width="58" height="18" rx="4" fill="#fdfcf8" stroke="#17658b" stroke-width="1.5"/>
+    <rect x="710" y="330" width="58" height="18" rx="4" fill="#fdfcf8" stroke="#17658b" stroke-width="1.5"/>
+    <rect x="780" y="330" width="58" height="18" rx="4" fill="#fdfcf8" stroke="#17658b" stroke-width="1.5"/>
+  </g>
+  <text x="430" y="366" class="small">2</text>
+  <text x="500" y="366" class="small">3</text>
+  <text x="570" y="366" class="small">4</text>
+  <text x="640" y="366" class="small">5</text>
+  <text x="710" y="366" class="small">6</text>
+  <text x="780" y="366" class="small">7</text>
+
+  <path d="M200 410 L200 456" class="irq" marker-end="url(#redarrow)"/>
+  <rect x="70" y="456" width="250" height="72" rx="10" class="box"/>
+  <text x="90" y="482" class="label">NIC / disk IRQs</text>
+  <text x="90" y="504" class="small">route to housekeeping, not hot cores</text>
+
+  <path d="M700 410 L700 456" class="ok" marker-end="url(#greenarrow)"/>
+  <rect x="500" y="456" width="420" height="72" rx="10" class="box"/>
+  <text x="520" y="482" class="label">Memory and device locality</text>
+  <text x="520" y="504" class="small">keep the worker, its buffers, and its NIC on the same NUMA node</text>
+
+  <rect x="50" y="548" width="1010" height="52" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="70" y="580" class="small">Check: /sys/devices/system/cpu/isolated, /proc/interrupts, taskset, numactl, and a trace that shows what actually ran on the core.</text>
+</svg>

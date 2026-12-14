@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc">
+  <title id="title">The problem chain across Real-Time Premier</title>
+  <desc id="desc">Six linked stages show how fixing one source of deadline failure reveals the next: measurement, memory placement, coordination, I/O, operating-system interference, and an evidence-based operating decision.</desc>
+  <rect width="1120" height="640" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 27px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:15px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .unit{font:700 13px system-ui,-apple-system,sans-serif;fill:#17658b;letter-spacing:.08em}
+    .problem{font:700 16px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .answer{font:12.5px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .handoff{font:11.5px system-ui,-apple-system,sans-serif;fill:#8a4c14}
+    .edge{stroke:#687680;stroke-width:3;fill:none}
+    .box{fill:#fdfcf8;stroke:#77848d;stroke-width:2}
+    .focus{fill:#d7e9f4;stroke:#17658b;stroke-width:3}
+    .decision{fill:#dceae0;stroke:#39734d;stroke-width:3}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#687680"/>
+    </marker>
+  </defs>
+  <text x="50" y="48" class="title">A missed deadline is a chain of assumptions</text>
+  <text x="50" y="77" class="sub">Each fix removes one uncontrolled delay and leaves a boundary that the next layer must explain.</text>
+
+  <rect x="50" y="112" width="300" height="128" rx="12" class="focus"/>
+  <text x="70" y="140" class="unit">UNIT 1</text>
+  <text x="70" y="168" class="problem">The mean is 200 µs.</text>
+  <text x="70" y="192" class="answer">The 99.99th percentile is 1.8 ms.</text>
+  <text x="70" y="214" class="answer">Build a budget and measure the tail.</text>
+
+  <rect x="410" y="112" width="300" height="128" rx="12" class="box"/>
+  <text x="430" y="140" class="unit">UNIT 2</text>
+  <text x="430" y="168" class="problem">Memory stalls consume it.</text>
+  <text x="430" y="192" class="answer">Pre-fault, lock, choose pages,</text>
+  <text x="430" y="214" class="answer">and separate hot writable lines.</text>
+
+  <rect x="770" y="112" width="300" height="128" rx="12" class="box"/>
+  <text x="790" y="140" class="unit">UNIT 3</text>
+  <text x="790" y="168" class="problem">Stages wait for each other.</text>
+  <text x="790" y="192" class="answer">Use ownership and a bounded</text>
+  <text x="790" y="214" class="answer">SPSC ring, then choose overload.</text>
+
+  <rect x="770" y="330" width="300" height="128" rx="12" class="box"/>
+  <text x="790" y="358" class="unit">UNIT 4</text>
+  <text x="790" y="386" class="problem">The packet crosses the kernel.</text>
+  <text x="790" y="410" class="answer">Batch, register buffers, use</text>
+  <text x="790" y="432" class="answer">io_uring, bypass only if justified.</text>
+
+  <rect x="410" y="330" width="300" height="128" rx="12" class="box"/>
+  <text x="430" y="358" class="unit">UNIT 5</text>
+  <text x="430" y="386" class="problem">The OS takes the core away.</text>
+  <text x="430" y="410" class="answer">Isolate cores, move IRQs,</text>
+  <text x="430" y="432" class="answer">choose priorities and kernel.</text>
+
+  <rect x="50" y="330" width="300" height="128" rx="12" class="decision"/>
+  <text x="70" y="358" class="unit">UNIT 6</text>
+  <text x="70" y="386" class="problem">It looks right. Is it proven?</text>
+  <text x="70" y="410" class="answer">Measure under load, trace the</text>
+  <text x="70" y="432" class="answer">worst case, record the decision.</text>
+
+  <path d="M350 176 L410 176" class="edge" marker-end="url(#arrow)"/>
+  <text x="356" y="164" class="handoff">remove memory stalls</text>
+  <path d="M710 176 L770 176" class="edge" marker-end="url(#arrow)"/>
+  <text x="716" y="164" class="handoff">hand off without sleeping</text>
+  <path d="M920 240 L920 330" class="edge" marker-end="url(#arrow)"/>
+  <text x="938" y="290" class="handoff">kernel boundary</text>
+  <path d="M770 394 L710 394" class="edge" marker-end="url(#arrow)"/>
+  <text x="723" y="382" class="handoff">OS interference</text>
+  <path d="M410 394 L350 394" class="edge" marker-end="url(#arrow)"/>
+  <text x="364" y="382" class="handoff">prove the tail</text>
+
+  <rect x="50" y="510" width="1020" height="86" rx="12" fill="#e8ecee"/>
+  <text x="72" y="538" class="problem">The chain runs backward too.</text>
+  <text x="72" y="564" class="answer">A page-fault trace, a queue-full event, an interrupt on an isolated core, or a failed load test can reopen an earlier decision.</text>
+  <text x="72" y="584" class="answer">The goal is not to finish the checklist. It is to know which boundary controls the next missed deadline.</text>
+
+  <text x="50" y="630" class="sub">A soft audio path may stop after Unit 3. A hard control loop needs the full chain and an operating record.</text>
+</svg>

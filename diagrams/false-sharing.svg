@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" role="img" aria-labelledby="title desc">
+  <title id="title">False sharing compared with cache-line padding</title>
+  <desc id="desc">On the left, two cores write independent counters a and b that share one 64-byte cache line, so each write invalidates the other core's copy. On the right, each counter has its own line and the interference disappears.</desc>
+  <rect width="1120" height="600" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 25px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .label{font:700 13px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .core{fill:#d7e9f4;stroke:#17658b;stroke-width:2.5}
+    .line{fill:#fdfcf8;stroke:#77848d;stroke-width:2}
+    .hot{fill:#f0c987;stroke:#a36a18;stroke-width:2}
+    .pad{fill:#e8ecee;stroke:#77848d;stroke-width:1.5}
+    .edge{stroke:#b64a3a;stroke-width:3;fill:none}
+    .okedge{stroke:#39734d;stroke-width:3;fill:none}
+  </style>
+  <defs>
+    <marker id="redarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#b64a3a"/>
+    </marker>
+    <marker id="greenarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#39734d"/>
+    </marker>
+  </defs>
+
+  <text x="50" y="42" class="title">Independent variables can still fight</text>
+  <text x="50" y="68" class="sub">Coherence tracks a cache line, not a C variable. The hardware cannot see that the threads meant to be independent.</text>
+
+  <text x="70" y="108" class="label">Packed: one shared line</text>
+  <rect x="60" y="130" width="440" height="190" rx="12" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <rect x="90" y="152" width="120" height="54" rx="8" class="core"/>
+  <text x="118" y="184" class="label">Core 0</text>
+  <rect x="350" y="152" width="120" height="54" rx="8" class="core"/>
+  <text x="378" y="184" class="label">Core 1</text>
+
+  <rect x="90" y="244" width="380" height="52" class="line"/>
+  <rect x="106" y="252" width="80" height="36" class="hot"/>
+  <text x="126" y="275" class="label">a = 0</text>
+  <rect x="188" y="252" width="80" height="36" class="hot"/>
+  <text x="208" y="275" class="label">b = 0</text>
+  <text x="286" y="275" class="small">one 64-byte line</text>
+
+  <path d="M150 210 C150 238 150 238 150 248" class="edge" marker-end="url(#redarrow)"/>
+  <path d="M410 210 C410 238 410 238 410 248" class="edge" marker-end="url(#redarrow)"/>
+  <path d="M190 300 C250 330 310 330 370 300" class="edge" marker-end="url(#redarrow)"/>
+  <text x="228" y="340" class="small">write a invalidates b's line</text>
+
+  <text x="600" y="108" class="label">Padded: one line each</text>
+  <rect x="590" y="130" width="470" height="190" rx="12" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <rect x="620" y="152" width="120" height="54" rx="8" class="core"/>
+  <text x="648" y="184" class="label">Core 0</text>
+  <rect x="910" y="152" width="120" height="54" rx="8" class="core"/>
+  <text x="938" y="184" class="label">Core 1</text>
+
+  <rect x="620" y="244" width="160" height="52" class="line"/>
+  <rect x="636" y="252" width="80" height="36" class="hot"/>
+  <text x="656" y="275" class="label">a = 0</text>
+  <rect x="782" y="244" width="28" height="52" class="pad"/>
+  <rect x="812" y="244" width="28" height="52" class="pad"/>
+  <rect x="910" y="244" width="160" height="52" class="line"/>
+  <rect x="926" y="252" width="80" height="36" class="hot"/>
+  <text x="946" y="275" class="label">b = 0</text>
+
+  <path d="M680 210 C680 238 680 238 680 248" class="okedge" marker-end="url(#greenarrow)"/>
+  <path d="M970 210 C970 238 970 238 970 248" class="okedge" marker-end="url(#greenarrow)"/>
+  <text x="700" y="340" class="small">separate lines: no ownership exchange</text>
+
+  <rect x="60" y="378" width="480" height="148" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="80" y="406" class="label">What to measure</text>
+  <text x="80" y="432" class="small">Run one thread and several threads for each</text>
+  <text x="80" y="452" class="small">layout. Check the final counters. Compare medians</text>
+  <text x="80" y="472" class="small">and ranges. A gap is evidence on this machine;</text>
+  <text x="80" y="492" class="small">the exact coherence traffic needs a counter.</text>
+
+  <rect x="590" y="378" width="470" height="148" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="610" y="406" class="label">The trade-off</text>
+  <text x="610" y="432" class="small">Padding spreads data out. It can hurt a later</text>
+  <text x="610" y="452" class="small">scan, a cache-resident table, or memory use.</text>
+  <text x="610" y="472" class="small">The 64-byte example is a model. Derive the</text>
+  <text x="610" y="492" class="small">alignment from the target, not from folklore.</text>
+
+  <text x="50" y="574" class="sub">The cache line size and coherence protocol are machine-specific. Treat the diagram as a model, then test.</text>
+</svg>

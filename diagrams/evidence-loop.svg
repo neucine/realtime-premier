@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">The predict-measure-explain-revise loop for real-time evidence</title>
+  <desc id="desc">A cycle of prediction, a controlled experiment, a correctness check, measurement of the distribution, explanation of the mechanism, and revision of the design or the model. The loop is driven by the deadline and stops when the evidence is strong enough for a decision.</desc>
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 25px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .label{font:700 14px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .box{fill:#fdfcf8;stroke:#77848d;stroke-width:2.5}
+    .focus{fill:#d7e9f4;stroke:#17658b;stroke-width:3}
+    .decision{fill:#dceae0;stroke:#39734d;stroke-width:3}
+    .edge{stroke:#687680;stroke-width:3;fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#687680"/>
+    </marker>
+  </defs>
+  <text x="50" y="42" class="title">Evidence is a loop, not a benchmark screenshot</text>
+  <text x="50" y="68" class="sub">Each run should make the next question sharper. The loop ends in a decision, not in a lucky number.</text>
+
+  <rect x="80" y="120" width="230" height="100" rx="12" class="focus"/>
+  <text x="100" y="150" class="label">1. Predict</text>
+  <text x="100" y="174" class="small">State the mechanism and the</text>
+  <text x="100" y="194" class="small">expected direction and size.</text>
+
+  <rect x="390" y="120" width="230" height="100" rx="12" class="box"/>
+  <text x="410" y="150" class="label">2. Run one change</text>
+  <text x="410" y="174" class="small">Keep the workload and</text>
+  <text x="410" y="194" class="small">timing boundary fixed.</text>
+
+  <rect x="700" y="120" width="230" height="100" rx="12" class="box"/>
+  <text x="720" y="150" class="label">3. Check correctness</text>
+  <text x="720" y="174" class="small">A fast wrong answer is</text>
+  <text x="720" y="194" class="small">not a result.</text>
+
+  <rect x="700" y="300" width="230" height="100" rx="12" class="box"/>
+  <text x="720" y="330" class="label">4. Measure the tail</text>
+  <text x="720" y="354" class="small">Keep the distribution, the</text>
+  <text x="720" y="374" class="small">raw run, and the machine.</text>
+
+  <rect x="390" y="300" width="230" height="100" rx="12" class="box"/>
+  <text x="410" y="330" class="label">5. Explain the gap</text>
+  <text x="410" y="354" class="small">Which mechanism remains?</text>
+  <text x="410" y="374" class="small">What else could cause it?</text>
+
+  <rect x="80" y="300" width="230" height="100" rx="12" class="decision"/>
+  <text x="100" y="330" class="label">6. Revise or decide</text>
+  <text x="100" y="354" class="small">Change the design, change</text>
+  <text x="100" y="374" class="small">the model, or accept the risk.</text>
+
+  <path d="M310 170 L390 170" class="edge" marker-end="url(#arrow)"/>
+  <path d="M620 170 L700 170" class="edge" marker-end="url(#arrow)"/>
+  <path d="M815 220 L815 300" class="edge" marker-end="url(#arrow)"/>
+  <path d="M700 350 L620 350" class="edge" marker-end="url(#arrow)"/>
+  <path d="M390 350 L310 350" class="edge" marker-end="url(#arrow)"/>
+  <path d="M195 300 L195 220" class="edge" marker-end="url(#arrow)"/>
+
+  <rect x="80" y="460" width="850" height="110" rx="12" class="box"/>
+  <text x="100" y="490" class="label">What to keep with every result</text>
+  <text x="100" y="516" class="small">Machine and CPU topology · OS and kernel · compiler and flags · input shape and arrival pattern</text>
+  <text x="100" y="538" class="small">warm-up and sample count · timing boundary · median and tail · correctness check · what failed</text>
+  <text x="100" y="560" class="small">A result without these is an anecdote. An anecdote can start a question; it cannot settle one.</text>
+
+  <text x="50" y="604" class="sub">Stop when the remaining uncertainty is small enough for the cost of the decision, not when the graph looks good.</text>
+</svg>

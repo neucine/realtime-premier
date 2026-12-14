@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" role="img" aria-labelledby="title desc">
+  <title id="title">Synchronous I/O compared with a shared-ring io_uring path</title>
+  <desc id="desc">The synchronous path crosses the user-kernel boundary for each operation, copies or pins data, and waits for an interrupt. The io_uring path writes many requests into a shared submission ring, uses registered buffers, and reads many completions from a shared completion ring.</desc>
+  <rect width="1120" height="660" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 25px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .label{font:700 13px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .box{fill:#fdfcf8;stroke:#77848d;stroke-width:2}
+    .user{fill:#d7e9f4;stroke:#17658b;stroke-width:2}
+    .kernel{fill:#e8ecee;stroke:#687680;stroke-width:2}
+    .ring{fill:#f0c987;stroke:#a36a18;stroke-width:2.5}
+    .edge{stroke:#687680;stroke-width:2.5;fill:none}
+    .bad{stroke:#b64a3a;stroke-width:3;fill:none}
+    .good{stroke:#39734d;stroke-width:3;fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#687680"/>
+    </marker>
+    <marker id="redarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#b64a3a"/>
+    </marker>
+    <marker id="greenarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#39734d"/>
+    </marker>
+  </defs>
+  <text x="50" y="42" class="title">The boundary is the unit of cost</text>
+  <text x="50" y="68" class="sub">One operation may justify one boundary crossing. Ten thousand small operations do not.</text>
+
+  <text x="60" y="106" class="label">Synchronous path</text>
+  <rect x="60" y="122" width="470" height="190" rx="12" class="user"/>
+  <text x="80" y="150" class="label">User space</text>
+  <rect x="82" y="166" width="120" height="42" rx="7" class="box"/>
+  <text x="100" y="192" class="small">buffer</text>
+  <path d="M202 187 L286 187" class="bad" marker-end="url(#redarrow)"/>
+  <text x="210" y="178" class="small">syscall per op</text>
+
+  <rect x="60" y="340" width="470" height="190" rx="12" class="kernel"/>
+  <text x="80" y="368" class="label">Kernel</text>
+  <rect x="82" y="384" width="150" height="42" rx="7" class="box"/>
+  <text x="100" y="410" class="small">validate + copy/pin</text>
+  <rect x="260" y="384" width="150" height="42" rx="7" class="box"/>
+  <text x="278" y="410" class="small">driver / storage</text>
+  <rect x="82" y="448" width="328" height="42" rx="7" class="box"/>
+  <text x="100" y="474" class="small">interrupt → wake or poll completion</text>
+
+  <path d="M286 208 L286 340" class="bad" marker-end="url(#redarrow)"/>
+  <path d="M400 340 L400 208" class="bad" marker-end="url(#redarrow)"/>
+  <text x="418" y="286" class="small">return to user</text>
+
+  <text x="590" y="106" class="label">Shared-ring path (io_uring)</text>
+  <rect x="590" y="122" width="470" height="408" rx="12" class="user"/>
+  <text x="610" y="150" class="label">User space</text>
+  <rect x="612" y="166" width="180" height="52" rx="8" class="box"/>
+  <text x="630" y="188" class="small">registered buffer arena</text>
+  <text x="630" y="208" class="small">pinned once</text>
+
+  <rect x="820" y="166" width="210" height="52" rx="8" class="ring"/>
+  <text x="840" y="188" class="label">SQ ring</text>
+  <text x="840" y="208" class="small">many requests</text>
+  <rect x="820" y="238" width="210" height="52" rx="8" class="ring"/>
+  <text x="840" y="260" class="label">CQ ring</text>
+  <text x="840" y="280" class="small">many completions</text>
+
+  <path d="M1030 192 L1060 192" class="good" marker-end="url(#greenarrow)"/>
+  <text x="1018" y="178" class="small">one enter</text>
+
+  <rect x="612" y="330" width="418" height="150" rx="10" class="kernel"/>
+  <text x="632" y="358" class="label">Kernel</text>
+  <text x="632" y="384" class="small">reads a batch of submission entries</text>
+  <text x="632" y="406" class="small">starts DMA / performs queued work</text>
+  <text x="632" y="428" class="small">posts completions to the CQ ring</text>
+  <text x="632" y="456" class="small">SQPOLL can remove the enter syscall</text>
+
+  <path d="M848 290 L848 330" class="good" marker-end="url(#greenarrow)"/>
+  <path d="M820 330 L820 290" class="good" marker-end="url(#greenarrow)"/>
+
+  <rect x="60" y="558" width="480" height="66" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="80" y="584" class="label">Amortize the crossing</text>
+  <text x="80" y="606" class="small">Batch, register, and keep completion work off the critical path.</text>
+
+  <rect x="580" y="558" width="490" height="66" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="600" y="584" class="label">Bypass is a last step, not a first</text>
+  <text x="600" y="606" class="small">AF_XDP, DPDK, SPDK, and RDMA move more work into your program.</text>
+</svg>

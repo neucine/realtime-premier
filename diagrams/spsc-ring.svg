@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">A single-producer single-consumer ring buffer with cached indices</title>
+  <desc id="desc">One producer owns write_idx and one consumer owns read_idx. Payload slots sit between them. Release and acquire ordering publish the payload and the index safely. Each side caches the other index to avoid a cross-core load on every operation.</desc>
+  <rect width="1120" height="620" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 25px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .label{font:700 13px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .mono{font:12px ui-monospace,SFMono-Regular,monospace;fill:#17212b}
+    .box{fill:#fdfcf8;stroke:#77848d;stroke-width:2}
+    .prod{fill:#d7e9f4;stroke:#17658b;stroke-width:2.5}
+    .cons{fill:#dceae0;stroke:#39734d;stroke-width:2.5}
+    .slot{fill:#fdfcf8;stroke:#77848d;stroke-width:1.5}
+    .full{fill:#f0c987;stroke:#a36a18;stroke-width:1.5}
+    .edge{stroke:#687680;stroke-width:2.5;fill:none}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10z" fill="#687680"/>
+    </marker>
+  </defs>
+  <text x="50" y="42" class="title">Two owners, one direction</text>
+  <text x="50" y="68" class="sub">The producer writes only its index. The consumer writes only its index. The payload travels through the slots.</text>
+
+  <rect x="50" y="110" width="230" height="120" rx="12" class="prod"/>
+  <text x="72" y="140" class="label">Producer</text>
+  <text x="72" y="164" class="small">owns write_idx</text>
+  <text x="72" y="186" class="small">caches read_idx</text>
+  <text x="72" y="208" class="small">writes slots</text>
+
+  <rect x="840" y="110" width="230" height="120" rx="12" class="cons"/>
+  <text x="862" y="140" class="label">Consumer</text>
+  <text x="862" y="164" class="small">owns read_idx</text>
+  <text x="862" y="186" class="small">caches write_idx</text>
+  <text x="862" y="208" class="small">reads slots</text>
+
+  <path d="M280 170 L840 170" class="edge" marker-end="url(#arrow)"/>
+  <text x="512" y="156" class="label">payload slots, capacity = power of two</text>
+
+  <g>
+    <rect x="292" y="220" width="66" height="58" class="full"/>
+    <rect x="366" y="220" width="66" height="58" class="full"/>
+    <rect x="440" y="220" width="66" height="58" class="full"/>
+    <rect x="514" y="220" width="66" height="58" class="slot"/>
+    <rect x="588" y="220" width="66" height="58" class="slot"/>
+    <rect x="662" y="220" width="66" height="58" class="slot"/>
+    <rect x="736" y="220" width="66" height="58" class="slot"/>
+  </g>
+  <text x="310" y="254" class="mono">data</text>
+  <text x="384" y="254" class="mono">data</text>
+  <text x="458" y="254" class="mono">data</text>
+  <text x="532" y="254" class="small">free</text>
+  <text x="606" y="254" class="small">free</text>
+  <text x="680" y="254" class="small">free</text>
+  <text x="754" y="254" class="small">free</text>
+
+  <text x="286" y="304" class="mono">read_idx = 12</text>
+  <path d="M334 294 L334 280" class="edge" marker-end="url(#arrow)"/>
+  <text x="520" y="304" class="mono">write_idx = 15</text>
+  <path d="M574 294 L574 280" class="edge" marker-end="url(#arrow)"/>
+
+  <rect x="50" y="350" width="490" height="180" rx="12" class="box"/>
+  <text x="72" y="380" class="label">Push: the producer's order</text>
+  <text x="72" y="406" class="mono">w = load(write_idx, relaxed)</text>
+  <text x="72" y="428" class="mono">slot[w &amp; mask] = item</text>
+  <text x="72" y="450" class="mono">store(write_idx, w+1, release)</text>
+  <text x="72" y="480" class="small">The release store makes the slot write visible</text>
+  <text x="72" y="500" class="small">before the new index. The cached read index is</text>
+  <text x="72" y="520" class="small">checked to avoid a cross-core load on every push.</text>
+
+  <rect x="580" y="350" width="490" height="180" rx="12" class="box"/>
+  <text x="602" y="380" class="label">Pop: the consumer's order</text>
+  <text x="602" y="406" class="mono">w = load(write_idx, acquire)</text>
+  <text x="602" y="428" class="mono">if w == cached: empty</text>
+  <text x="602" y="450" class="mono">item = slot[r &amp; mask]</text>
+  <text x="602" y="472" class="mono">store(read_idx, r+1, release)</text>
+  <text x="602" y="498" class="small">The acquire load ensures the slot is read only</text>
+  <text x="602" y="518" class="small">after the producer published it.</text>
+
+  <text x="50" y="580" class="sub">A full ring needs a policy. Blocking, dropping, and overwriting are different systems, not implementation details.</text>
+</svg>

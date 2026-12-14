@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" role="img" aria-labelledby="title desc">
+  <title id="title">A latency histogram where the mean and median look healthy but the tail crosses the deadline</title>
+  <desc id="desc">Most samples cluster below 300 microseconds. A long sparse tail extends past 1000 microseconds, which is the deadline. The mean is low because the tail is rare, not because the system is safe.</desc>
+  <rect width="1120" height="560" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 26px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .axis{stroke:#687680;stroke-width:2}
+    .bar{fill:#7fb1cd}
+    .tailbar{fill:#b64a3a}
+    .deadline{stroke:#b64a3a;stroke-width:3;stroke-dasharray:8 5}
+    .marker{stroke:#17212b;stroke-width:2}
+    .label{font:700 12px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .tick{font:12px ui-monospace,SFMono-Regular,monospace;fill:#4f5b65}
+  </style>
+  <text x="50" y="44" class="title">The average hides the deadline</text>
+  <text x="50" y="70" class="sub">The mean is 210 µs and the median is 190 µs. The deadline is 1,000 µs. The tail still misses it.</text>
+
+  <line x1="90" y1="430" x2="1060" y2="430" class="axis"/>
+  <line x1="90" y1="110" x2="90" y2="430" class="axis"/>
+
+  <g class="tick">
+    <text x="82" y="452">0</text>
+    <text x="260" y="452">250</text>
+    <text x="430" y="452">500</text>
+    <text x="600" y="452">750</text>
+    <text x="770" y="452">1,000</text>
+    <text x="940" y="452">1,250</text>
+  </g>
+  <g stroke="#77848d" stroke-width="1">
+    <line x1="90" y1="110" x2="1060" y2="110"/>
+    <line x1="90" y1="190" x2="1060" y2="190"/>
+    <line x1="90" y1="270" x2="1060" y2="270"/>
+    <line x1="90" y1="350" x2="1060" y2="350"/>
+  </g>
+
+  <g class="bar">
+    <rect x="110" y="380" width="28" height="50"/>
+    <rect x="142" y="350" width="28" height="80"/>
+    <rect x="174" y="290" width="28" height="140"/>
+    <rect x="206" y="230" width="28" height="200"/>
+    <rect x="238" y="250" width="28" height="180"/>
+    <rect x="270" y="300" width="28" height="130"/>
+    <rect x="302" y="330" width="28" height="100"/>
+    <rect x="334" y="355" width="28" height="75"/>
+    <rect x="366" y="370" width="28" height="60"/>
+    <rect x="398" y="380" width="28" height="50"/>
+    <rect x="430" y="390" width="28" height="40"/>
+    <rect x="462" y="396" width="28" height="34"/>
+    <rect x="494" y="400" width="28" height="30"/>
+    <rect x="526" y="404" width="28" height="26"/>
+    <rect x="558" y="406" width="28" height="24"/>
+    <rect x="590" y="408" width="28" height="22"/>
+    <rect x="622" y="410" width="28" height="20"/>
+    <rect x="654" y="412" width="28" height="18"/>
+  </g>
+  <g class="tailbar">
+    <rect x="686" y="414" width="28" height="16"/>
+    <rect x="718" y="416" width="28" height="14"/>
+    <rect x="750" y="416" width="28" height="14"/>
+    <rect x="782" y="418" width="28" height="12"/>
+    <rect x="814" y="420" width="28" height="10"/>
+    <rect x="846" y="421" width="28" height="9"/>
+    <rect x="878" y="421" width="28" height="9"/>
+    <rect x="910" y="422" width="28" height="8"/>
+    <rect x="942" y="423" width="28" height="7"/>
+    <rect x="974" y="424" width="28" height="6"/>
+    <rect x="1006" y="425" width="28" height="5"/>
+  </g>
+
+  <line x1="770" y1="100" x2="770" y2="430" class="deadline"/>
+  <text x="714" y="94" class="label">deadline 1,000 µs</text>
+
+  <line x1="210" y1="110" x2="210" y2="430" class="marker" stroke-dasharray="4 4"/>
+  <text x="220" y="128" class="small">median 190 µs</text>
+  <line x1="256" y1="110" x2="256" y2="430" class="marker" stroke-dasharray="4 4"/>
+  <text x="266" y="150" class="small">mean 210 µs</text>
+
+  <rect x="830" y="112" width="230" height="112" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="848" y="138" class="label">Tail samples</text>
+  <text x="848" y="162" class="small">Rare events create the</text>
+  <text x="848" y="182" class="small">deadline misses: scheduler</text>
+  <text x="848" y="202" class="small">delay, page faults, queueing.</text>
+
+  <text x="90" y="500" class="small">Sample count and bin width must be reported. A histogram that is too coarse can hide every failure.</text>
+  <text x="90" y="524" class="small">Plot the full distribution and the count beyond the deadline, not only a percentile summary.</text>
+</svg>

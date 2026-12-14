@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" role="img" aria-labelledby="title desc">
+  <title id="title">A one-millisecond latency budget with measured and reserve time</title>
+  <desc id="desc">A stacked bar shows the nominal path using 540 microseconds, a reserve of 460 microseconds, and observed tail inflation of 610 microseconds that pushes the total past the 1000 microsecond deadline.</desc>
+  <rect width="1120" height="560" fill="#f7f5ef"/>
+  <style>
+    .title{font:700 26px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .sub{font:14px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .label{font:700 13px system-ui,-apple-system,sans-serif;fill:#17212b}
+    .small{font:12px system-ui,-apple-system,sans-serif;fill:#4f5b65}
+    .tick{font:12px ui-monospace,SFMono-Regular,monospace;fill:#4f5b65}
+    .stage{font:11.5px system-ui,-apple-system,sans-serif;fill:#ffffff}
+  </style>
+  <text x="50" y="44" class="title">A latency budget is a subtraction, not a wish</text>
+  <text x="50" y="70" class="sub">Nominal path: 540 µs. Reserve: 460 µs. Observed tail adds 610 µs and misses the 1,000 µs deadline.</text>
+
+  <text x="50" y="108" class="label">Nominal path</text>
+  <rect x="50" y="120" width="486" height="46" fill="#17658b"/>
+  <rect x="536" y="120" width="414" height="46" fill="#b9d7e8"/>
+  <text x="64" y="149" class="stage">IRQ 70 · wake 90 · read 60 · filter 140 · control 110 · queue 30 · actuate 40</text>
+  <text x="548" y="149" class="label">reserve 460 µs</text>
+  <text x="962" y="149" class="small">540 + 460 = 1,000</text>
+
+  <text x="50" y="208" class="label">Observed p99.99 path</text>
+  <rect x="50" y="220" width="486" height="46" fill="#17658b"/>
+  <rect x="536" y="220" width="189" height="46" fill="#e2b15f"/>
+  <rect x="725" y="220" width="360" height="46" fill="#b64a3a"/>
+  <text x="548" y="249" class="stage">scheduler +170</text>
+  <text x="737" y="249" class="stage">page fault +190 · queueing +250</text>
+  <text x="962" y="205" class="small">1,150 µs: late</text>
+
+  <line x1="950" y1="96" x2="950" y2="292" stroke="#b64a3a" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="926" y="322" class="tick">deadline</text>
+  <text x="926" y="340" class="tick">1,000 µs</text>
+
+  <line x1="50" y1="292" x2="1070" y2="292" stroke="#77848d" stroke-width="1.5"/>
+  <g class="tick">
+    <text x="46" y="312">0</text>
+    <text x="254" y="312">250</text>
+    <text x="464" y="312">500</text>
+    <text x="674" y="312">750</text>
+    <text x="884" y="312">1,000</text>
+    <text x="1058" y="312">1,250</text>
+  </g>
+  <g stroke="#77848d" stroke-width="1.5">
+    <line x1="50" y1="292" x2="50" y2="300"/>
+    <line x1="254" y1="292" x2="254" y2="300"/>
+    <line x1="464" y1="292" x2="464" y2="300"/>
+    <line x1="674" y1="292" x2="674" y2="300"/>
+    <line x1="884" y1="292" x2="884" y2="300"/>
+    <line x1="1064" y1="292" x2="1064" y2="300"/>
+  </g>
+
+  <rect x="50" y="360" width="480" height="140" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="70" y="390" class="label">What the budget shows</text>
+  <text x="70" y="416" class="small">The nominal path fits with 46% reserve.</text>
+  <text x="70" y="438" class="small">The reserve is not waste. It absorbs the</text>
+  <text x="70" y="460" class="small">tail events that are hard to schedule away.</text>
+  <text x="70" y="482" class="small">A stage that exceeds its slot is a lead.</text>
+
+  <rect x="560" y="360" width="510" height="140" rx="10" fill="#fdfcf8" stroke="#77848d" stroke-width="2"/>
+  <text x="580" y="390" class="label">What it does not show</text>
+  <text x="580" y="416" class="small">Where the 610 µs tail came from, whether the</text>
+  <text x="580" y="438" class="small">next sample waits behind this one, or whether</text>
+  <text x="580" y="460" class="small">the measurement used the intended arrival time.</text>
+  <text x="580" y="482" class="small">Those need a distribution, a trace, and a load test.</text>
+
+  <text x="50" y="538" class="sub">Example values only. Measure each term on the target machine and keep the raw distribution.</text>
+</svg>
